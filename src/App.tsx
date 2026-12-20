@@ -47,20 +47,21 @@ function MiniBuddy() {
 
       activeTarget = target;
       const rect = target.getBoundingClientRect();
-      const maxX = Math.max(8, window.innerWidth - 144);
-      const maxY = Math.max(8, window.innerHeight - 142);
+      const buddySize = window.innerWidth <= 640 ? 118 : 136;
+      const maxX = Math.max(8, window.innerWidth - buddySize);
+      const maxY = Math.max(8, window.innerHeight - buddySize);
 
-      // The animated GIF contains the bent-knee reach, grab, pull-up and sit poses.
-      // Its final frame is the seated pose and the GIF is authored as a one-shot.
-      const endX = clamp(rect.left + rect.width / 2 - 72, 8, maxX);
-      const startX = clamp(rect.left - 104, 8, maxX);
-      const startY = clamp(rect.top - 100, 8, maxY);
-      const endY = clamp(rect.top - 122, 8, maxY);
-      const edgeX = clamp(rect.left + rect.width * 0.28 - 72, 8, maxX);
+      // The animated WebP contains the bent-knee reach, grab, pull-up and sit poses.
+      // It plays once and holds the final seated frame.
+      const endX = clamp(rect.left + rect.width / 2 - buddySize / 2, 8, maxX);
+      const startX = clamp(rect.left - buddySize * 0.82, 8, maxX);
+      const startY = clamp(rect.top - buddySize * 0.66, 8, maxY);
+      const endY = clamp(rect.top - buddySize * 0.88, 8, maxY);
+      const edgeX = clamp(rect.left + rect.width * 0.28 - buddySize / 2, 8, maxX);
 
       setPath({
-        x: [startX, startX + 14, edgeX, edgeX + 4, endX - 8, endX],
-        y: [startY, startY + 2, endY + 12, endY + 7, endY + 2, endY],
+        x: [startX, startX + 12, edgeX - 8, edgeX + 4, endX - 8, endX],
+        y: [startY, startY + 4, endY + 20, endY + 8, endY + 2, endY],
         times: [0, 0.12, 0.26, 0.45, 0.72, 1]
       });
       setAnimationKey((key) => key + 1);
