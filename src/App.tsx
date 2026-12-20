@@ -49,21 +49,22 @@ function MiniBuddy() {
 
       activeTarget = target;
       const rect = target.getBoundingClientRect();
-      const buddySize = window.innerWidth <= 640 ? 116 : 144;
+      const buddySize = window.innerWidth <= 640 ? 108 : 126;
       const maxX = Math.max(6, window.innerWidth - buddySize - 6);
       const maxY = Math.max(6, window.innerHeight - buddySize + 12);
 
-      // Place the final folded-leg sitting pose directly above the real hovered
-      // element. Frame 4's hip/seat point is about 66% down its transparent canvas.
-      const endX = clamp(rect.left + rect.width / 2 - buddySize / 2, 6, maxX);
-      const endY = clamp(rect.top - buddySize * 0.66, 6, maxY);
-      const edgeX = clamp(rect.left + Math.min(34, rect.width * 0.18) - buddySize / 2, 6, maxX);
-      const startX = clamp(rect.left - buddySize * 0.82, 6, maxX);
-      const startY = clamp(rect.top - buddySize * 0.04, 6, maxY);
+      // Perch on the right-hand end of the actual hovered control. This keeps
+      // the label readable instead of placing her over the middle of the text.
+      const endX = clamp(rect.left + rect.width * 0.82 - buddySize * 0.52, 6, maxX);
+      // The seated pose's hip/contact point sits about 80% down its transparent canvas.
+      const endY = clamp(rect.top - buddySize * 0.8, 6, maxY);
+      const edgeX = clamp(rect.left + rect.width * 0.66 - buddySize * 0.52, 6, maxX);
+      const startX = clamp(rect.left - buddySize * 0.88, 6, maxX);
+      const startY = clamp(rect.top - buddySize * 0.03, 6, maxY);
 
       setPath({
-        x: [startX, edgeX - 12, edgeX + 2, endX - 8, endX],
-        y: [startY, rect.top - buddySize * 0.1, endY + buddySize * 0.24, endY + 7, endY],
+        x: [startX, edgeX - 10, edgeX + 3, endX - 7, endX],
+        y: [startY, rect.top - buddySize * 0.08, endY + buddySize * 0.2, endY + 5, endY],
         times: [0, 0.2, 0.42, 0.7, 1]
       });
       setMessage(target.getAttribute("data-buddy") || "I'll hop over and cheer you on! ✨");
@@ -88,15 +89,15 @@ function MiniBuddy() {
     };
   }, []);
 
-  // Each step uses a real transparent pose; the last pose is the folded-leg sit.
+  // Frame-by-frame poses: reach, crouch, knee-bent pull-up, then seated perch.
   useEffect(() => {
     if (phase === "climbing") {
       setPoseFrame(0);
       const timers = [
-        window.setTimeout(() => setPoseFrame(1), 170),
-        window.setTimeout(() => setPoseFrame(2), 420),
-        window.setTimeout(() => setPoseFrame(3), 790),
-        window.setTimeout(() => setPoseFrame(4), 1260)
+        window.setTimeout(() => setPoseFrame(1), 150),
+        window.setTimeout(() => setPoseFrame(2), 380),
+        window.setTimeout(() => setPoseFrame(3), 720),
+        window.setTimeout(() => setPoseFrame(4), 1120)
       ];
       return () => timers.forEach(window.clearTimeout);
     }
@@ -112,9 +113,9 @@ function MiniBuddy() {
         opacity: phase === "hidden" ? 0 : 1
       }}
       transition={{
-        x: { duration: phase === "climbing" ? 1.65 : 0.12, times: path.times, ease: [0.22, 0.8, 0.25, 1] },
-        y: { duration: phase === "climbing" ? 1.65 : 0.12, times: path.times, ease: [0.22, 0.8, 0.25, 1] },
-        opacity: { duration: 0.12, ease: "linear" }
+        x: { duration: phase === "climbing" ? 1.45 : 0.1, times: path.times, ease: [0.2, 0.78, 0.22, 1] },
+        y: { duration: phase === "climbing" ? 1.45 : 0.1, times: path.times, ease: [0.2, 0.78, 0.22, 1] },
+        opacity: { duration: 0.1, ease: "linear" }
       }}
       onAnimationComplete={() => {
         if (phase === "climbing") {
@@ -131,6 +132,12 @@ function MiniBuddy() {
         src={`/images/buddy-pose-${poseFrame}.webp`}
         alt=""
       />
+      <div className="buddy-eye-motion" aria-hidden="true">
+        <span className="buddy-eye-glint eye-left" />
+        <span className="buddy-eye-glint eye-right" />
+        <span className="buddy-eye-lid eye-left-lid" />
+        <span className="buddy-eye-lid eye-right-lid" />
+      </div>
     </motion.div>
   );
 }
