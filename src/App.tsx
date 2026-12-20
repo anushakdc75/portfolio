@@ -29,70 +29,106 @@ const destinations = [
 ];
 
 function MiniBuddy() {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [path, setPath] = useState({
+    x: [-140, -140, -140, -140, -140, -140, -140],
+    y: [0, 0, 0, 0, 0, 0, 0],
+    rotate: [0, 0, 0, 0, 0, 0, 0],
+    scale: [1, 1, 1, 1, 1, 1, 1],
+    times: [0, 0.14, 0.3, 0.46, 0.62, 0.83, 1]
+  });
   const [speech, setSpeech] = useState("");
-  const [phase, setPhase] = useState<"hidden" | "hopping" | "climbing" | "sitting">("hidden");
+  const [phase, setPhase] = useState<"hidden" | "climbing" | "sitting">("hidden");
 
   useEffect(() => {
     let activeTarget: HTMLElement | null = null;
-    let climbTimer = 0;
-    let sitTimer = 0;
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
     const over = (event: PointerEvent) => {
       const target = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-buddy]");
       if (!target || event.pointerType === "touch" || target === activeTarget) return;
+
       activeTarget = target;
-      window.clearTimeout(climbTimer);
-      window.clearTimeout(sitTimer);
       const rect = target.getBoundingClientRect();
-      const x = Math.min(window.innerWidth - 108, Math.max(8, rect.left + rect.width / 2 - 50));
-      const y = Math.min(window.innerHeight - 145, Math.max(8, rect.top - 124));
-      setPosition({ x, y });
-      setSpeech(target.dataset.buddy || "Are you excited? ✨");
-      setPhase("hopping");
-      climbTimer = window.setTimeout(() => setPhase("climbing"), 180);
-      sitTimer = window.setTimeout(() => setPhase("sitting"), 820);
+      const maxX = Math.max(8, window.innerWidth - 108);
+      const maxY = Math.max(8, window.innerHeight - 136);
+
+      // Start just below the button's right edge, climb in several small pulls,
+      // then move over its top edge and settle at the center.
+      const edgeX = clamp(rect.right - 44, 8, maxX);
+      const perchX = clamp(rect.left + rect.width / 2 - 50, 8, maxX);
+      const bottomY = clamp(rect.top + rect.height - 12, 8, maxY);
+      const perchY = clamp(rect.top - 112, 6, maxY);
+
+      setSpeech(target.dataset.buddy || "Made it! ✨");
+      setPath({
+        x: [
+          clamp(edgeX + 18, 8, maxX),
+          edgeX,
+          edgeX + 3,
+          edgeX - 2,
+          edgeX + 4,
+          clamp(perchX + 12, 8, maxX),
+          perchX
+        ],
+        y: [
+          bottomY + 18 > maxY ? maxY : bottomY + 18,
+          bottomY,
+          bottomY - 22,
+          bottomY - 46,
+          bottomY - 70,
+          perchY - 8,
+          perchY
+        ],
+        rotate: [8, 2, 14, -11, 12, -9, 0],
+        scale: [0.92, 1, 0.94, 1.02, 0.95, 1.03, 1],
+        times: [0, 0.14, 0.3, 0.46, 0.62, 0.83, 1]
+      });
+      setPhase("climbing");
     };
+
     const out = (event: PointerEvent) => {
       if (!activeTarget) return;
       const next = (event.relatedTarget as HTMLElement | null)?.closest?.("[data-buddy]");
       if (next === activeTarget) return;
       activeTarget = null;
-      window.clearTimeout(climbTimer);
-      window.clearTimeout(sitTimer);
       setPhase("hidden");
       setSpeech("");
     };
-    const scroll = () => {
-      if (!activeTarget) return;
-      const rect = activeTarget.getBoundingClientRect();
-      setPosition({
-        x: Math.min(window.innerWidth - 108, Math.max(8, rect.left + rect.width / 2 - 50)),
-        y: Math.min(window.innerHeight - 145, Math.max(8, rect.top - 124))
-      });
-    };
+
     document.addEventListener("pointerover", over);
     document.addEventListener("pointerout", out);
-    window.addEventListener("scroll", scroll, { passive: true });
     return () => {
-      window.clearTimeout(climbTimer);
-      window.clearTimeout(sitTimer);
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerout", out);
-      window.removeEventListener("scroll", scroll);
     };
   }, []);
 
   return (
-    <motion.div className={`mini-buddy is-${phase}`}
-      animate={{ x: position.x, y: position.y, opacity: phase === "hidden" ? 0 : 1 }}
-      transition={{ type: "spring", stiffness: 115, damping: 18, mass: 0.8 }} aria-hidden="true">
+    <motion.div
+      className={`mini-buddy is-${phase}`}
+      animate={{
+        x: path.x,
+        y: path.y,
+        rotate: path.rotate,
+        scale: path.scale,
+        opacity: phase === "hidden" ? 0 : 1
+      }}
+      transition={{
+        duration: phase === "climbing" ? 2.15 : 0.24,
+        times: path.times,
+        ease: "easeInOut"
+      }}
+      onAnimationComplete={() => {
+        if (phase === "climbing") setPhase("sitting");
+      }}
+      aria-hidden="true"
+    >
       <div className="buddy-bubble">{speech}</div>
       <img className="mini-buddy-art" src="/images/mini-anusha.webp" alt="" />
       <span className="buddy-sparkle">✦</span>
     </motion.div>
   );
 }
-
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
