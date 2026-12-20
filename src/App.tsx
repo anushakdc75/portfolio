@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight, BriefcaseBusiness, Code2, Download, Github,
   GraduationCap, Layers3, Mail, Menu, Moon, Sparkles, Terminal,
-  X, Zap, MapPin, Trophy, BrainCircuit, Heart
+  X, MapPin, Trophy, BrainCircuit, Heart
 } from "lucide-react";
 import { notifyPortfolioVisit } from "./visitor";
 import "./App.css";
@@ -151,11 +151,9 @@ function App() {
         </div>
         <div className="hero-playground">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
-          <div className="hello-bubble">Hi! I'm hopping around.<br />Pick a portal to explore <span>✦</span></div>
           <div className="hero-avatar"><img className="hero-avatar-art" src="/images/mini-anusha.webp" alt="Roblox-inspired mini Anusha avatar" /><span className="hero-orbit-star star-one">✦</span><span className="hero-orbit-star star-two">✧</span></div>
           <div className="jump-path" />
-          <div className="platforms">{destinations.map((item) => { const Icon = item.icon; return <motion.a key={item.id} href={`#${item.id}`} className={`platform platform-${item.color}`} data-buddy={item.message} whileHover={{ y: -12, scale: 1.06 }} whileTap={{ scale: .96 }}><span className="platform-glow" /><Icon size={20} /><b>{item.label}</b><ArrowUpRight size={14} /></motion.a>; })}</div>
-          <div className="playground-note"><Zap size={16} /> Hover a button — I'll hop over and cheer you on!</div>
+          <div className="platforms">{destinations.map((item) => { const Icon = item.icon; return <motion.a key={item.id} href={`#${item.id}`} className={`platform platform-${item.color}`} data-buddy={item.message} whileHover={{ y: -5, scale: 1.03 }} whileTap={{ scale: .96 }}><span className="platform-glow" /><Icon size={20} /><b>{item.label}</b><ArrowUpRight size={14} /></motion.a>; })}</div>
         </div>
       </section>
 
@@ -177,7 +175,6 @@ function App() {
       <section className="content-section section-wrap" id="projects">
         <motion.div className="section-heading" {...reveal}><span>03 / THINGS I'VE BUILT</span><h2>Ideas, meet <em>execution.</em></h2><p>A selection of projects and experiments. Each one taught me something new.</p></motion.div>
         <div className="project-grid">{projects.map((project, index) => <motion.article className={`project-card glass-card ${project.accent}`} key={project.name} {...reveal} whileHover={{ y: -8 }}><div className="project-top"><span>PROJECT / 0{index + 1}</span><a href={project.link} aria-label={`Ask about ${project.name}`} data-buddy={`Let's talk about ${project.name}! 🚀`}><ArrowUpRight /></a></div><div className="project-symbol">{index === 0 ? "◈" : index === 1 ? "⌘" : index === 2 ? "✳" : "◎"}</div><span className="project-type">{project.type}</span><h3>{project.name}</h3><p>{project.description}</p><div className="project-stack">{project.stack.map((tech) => <span key={tech}>{tech}</span>)}</div></motion.article>)}</div>
-        <p className="edit-hint">Project repository links will be added as each project is published.</p>
       </section>
 
       <section className="content-section section-wrap" id="experience">
