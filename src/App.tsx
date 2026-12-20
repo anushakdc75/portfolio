@@ -95,7 +95,7 @@ function MiniBuddy() {
         opacity: phase === "hidden" ? 0 : 1
       }}
       transition={{
-        duration: phase === "climbing" ? 2.56 : 0.22,
+        duration: phase === "climbing" ? 2.16 : 0.22,
         times: path.times,
         ease: "easeInOut"
       }}
