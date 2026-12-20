@@ -29,14 +29,12 @@ const destinations = [
 ];
 
 function MiniBuddy() {
+  const [animationKey, setAnimationKey] = useState(0);
   const [path, setPath] = useState({
-    x: [-140, -140, -140, -140, -140, -140, -140],
-    y: [0, 0, 0, 0, 0, 0, 0],
-    rotate: [0, 0, 0, 0, 0, 0, 0],
-    scale: [1, 1, 1, 1, 1, 1, 1],
-    times: [0, 0.14, 0.3, 0.46, 0.62, 0.83, 1]
+    x: [-180, -180, -180, -180, -180, -180],
+    y: [0, 0, 0, 0, 0, 0],
+    times: [0, 0.12, 0.26, 0.45, 0.72, 1]
   });
-  const [speech, setSpeech] = useState("");
   const [phase, setPhase] = useState<"hidden" | "climbing" | "sitting">("hidden");
 
   useEffect(() => {
@@ -49,40 +47,23 @@ function MiniBuddy() {
 
       activeTarget = target;
       const rect = target.getBoundingClientRect();
-      const maxX = Math.max(8, window.innerWidth - 108);
-      const maxY = Math.max(8, window.innerHeight - 136);
+      const maxX = Math.max(8, window.innerWidth - 144);
+      const maxY = Math.max(8, window.innerHeight - 142);
 
-      // Start just below the button's right edge, climb in several small pulls,
-      // then move over its top edge and settle at the center.
-      const edgeX = clamp(rect.right - 44, 8, maxX);
-      const perchX = clamp(rect.left + rect.width / 2 - 50, 8, maxX);
-      const bottomY = clamp(rect.top + rect.height - 12, 8, maxY);
-      const perchY = clamp(rect.top - 112, 6, maxY);
+      // The animated GIF contains the bent-knee reach, grab, pull-up and sit poses.
+      // Its final frame is the seated pose and the GIF is authored as a one-shot.
+      const endX = clamp(rect.left + rect.width / 2 - 72, 8, maxX);
+      const startX = clamp(rect.left - 104, 8, maxX);
+      const startY = clamp(rect.top - 100, 8, maxY);
+      const endY = clamp(rect.top - 122, 8, maxY);
+      const edgeX = clamp(rect.left + rect.width * 0.28 - 72, 8, maxX);
 
-      setSpeech(target.dataset.buddy || "Made it! ✨");
       setPath({
-        x: [
-          clamp(edgeX + 18, 8, maxX),
-          edgeX,
-          edgeX + 3,
-          edgeX - 2,
-          edgeX + 4,
-          clamp(perchX + 12, 8, maxX),
-          perchX
-        ],
-        y: [
-          bottomY + 18 > maxY ? maxY : bottomY + 18,
-          bottomY,
-          bottomY - 22,
-          bottomY - 46,
-          bottomY - 70,
-          perchY - 8,
-          perchY
-        ],
-        rotate: [8, 2, 14, -11, 12, -9, 0],
-        scale: [0.92, 1, 0.94, 1.02, 0.95, 1.03, 1],
-        times: [0, 0.14, 0.3, 0.46, 0.62, 0.83, 1]
+        x: [startX, startX + 14, edgeX, edgeX + 4, endX - 8, endX],
+        y: [startY, startY + 2, endY + 12, endY + 7, endY + 2, endY],
+        times: [0, 0.12, 0.26, 0.45, 0.72, 1]
       });
+      setAnimationKey((key) => key + 1);
       setPhase("climbing");
     };
 
@@ -92,7 +73,6 @@ function MiniBuddy() {
       if (next === activeTarget) return;
       activeTarget = null;
       setPhase("hidden");
-      setSpeech("");
     };
 
     document.addEventListener("pointerover", over);
@@ -109,12 +89,10 @@ function MiniBuddy() {
       animate={{
         x: path.x,
         y: path.y,
-        rotate: path.rotate,
-        scale: path.scale,
         opacity: phase === "hidden" ? 0 : 1
       }}
       transition={{
-        duration: phase === "climbing" ? 2.15 : 0.24,
+        duration: phase === "climbing" ? 1.95 : 0.22,
         times: path.times,
         ease: "easeInOut"
       }}
@@ -123,9 +101,12 @@ function MiniBuddy() {
       }}
       aria-hidden="true"
     >
-      <div className="buddy-bubble">{speech}</div>
-      <img className="mini-buddy-art" src="/images/mini-anusha.webp" alt="" />
-      <span className="buddy-sparkle">✦</span>
+      <img
+        key={animationKey}
+        className="mini-buddy-art"
+        src={`/images/mini-climb-sit.gif?play=${animationKey}`}
+        alt=""
+      />
     </motion.div>
   );
 }
