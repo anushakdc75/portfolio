@@ -51,8 +51,8 @@ function MiniBuddy() {
       const maxX = Math.max(8, window.innerWidth - buddySize);
       const maxY = Math.max(8, window.innerHeight - buddySize);
 
-      // Use the same clean transparent avatar for a reliable, non-broken hover buddy.
-      // Framer Motion moves it to the element being explored.
+      // Restart the validated one-shot 16-frame animation for each hovered control.
+      // The sequence bends her knees, pulls her up, and finishes in a seated pose.
       const endX = clamp(rect.left + rect.width / 2 - buddySize / 2, 8, maxX);
       const startX = clamp(rect.left - buddySize * 0.9, 8, maxX);
       const startY = clamp(rect.top - buddySize * 0.18, 8, maxY);
@@ -95,7 +95,7 @@ function MiniBuddy() {
         opacity: phase === "hidden" ? 0 : 1
       }}
       transition={{
-        duration: phase === "climbing" ? 1.76 : 0.22,
+        duration: phase === "climbing" ? 4.3 : 0.22,
         times: path.times,
         ease: "easeInOut"
       }}
@@ -107,7 +107,7 @@ function MiniBuddy() {
       <img
         key={animationKey}
         className="mini-buddy-art"
-        src={`/images/mini-climb-sit.webp?play=${animationKey}`}
+        src={`/images/mini-climb-sit-v2.gif?play=${animationKey}`}
         alt=""
       />
     </motion.div>
