@@ -31,10 +31,11 @@ const destinations = [
 function MiniBuddy() {
   const [animationKey, setAnimationKey] = useState(0);
   const [poseFrame, setPoseFrame] = useState(0);
+  const [message, setMessage] = useState("");
   const [path, setPath] = useState({
-    x: [-180, -180, -180, -180, -180, -180],
-    y: [0, 0, 0, 0, 0, 0],
-    times: [0, 0.12, 0.26, 0.45, 0.72, 1]
+    x: [-180, -180, -180, -180, -180],
+    y: [0, 0, 0, 0, 0],
+    times: [0, 0.2, 0.42, 0.7, 1]
   });
   const [phase, setPhase] = useState<"hidden" | "climbing" | "sitting">("hidden");
 
@@ -48,25 +49,24 @@ function MiniBuddy() {
 
       activeTarget = target;
       const rect = target.getBoundingClientRect();
-      const buddySize = window.innerWidth <= 640 ? 118 : 136;
-      const maxX = Math.max(8, window.innerWidth - buddySize);
-      const maxY = Math.max(8, window.innerHeight - buddySize);
+      const buddySize = window.innerWidth <= 640 ? 116 : 144;
+      const maxX = Math.max(6, window.innerWidth - buddySize - 6);
+      const maxY = Math.max(6, window.innerHeight - buddySize + 12);
 
-      // Restart the validated one-shot 16-frame animation for each hovered control.
-      // The sequence bends her knees, pulls her up, and finishes in a seated pose.
-      const endX = clamp(rect.left + rect.width / 2 - buddySize / 2, 8, maxX);
-      const startX = clamp(rect.left - buddySize * 0.9, 8, maxX);
-      const startY = clamp(rect.top - buddySize * 0.18, 8, maxY);
-      // In the seated frames her hips sit around two-thirds down the canvas;
-      // align that point with the top edge of the hovered button.
-      const endY = clamp(rect.top - buddySize * 0.68, 8, maxY);
-      const edgeX = clamp(rect.left + rect.width * 0.2 - buddySize / 2, 8, maxX);
+      // Place the final folded-leg sitting pose directly above the real hovered
+      // element. Frame 4's hip/seat point is about 66% down its transparent canvas.
+      const endX = clamp(rect.left + rect.width / 2 - buddySize / 2, 6, maxX);
+      const endY = clamp(rect.top - buddySize * 0.66, 6, maxY);
+      const edgeX = clamp(rect.left + Math.min(34, rect.width * 0.18) - buddySize / 2, 6, maxX);
+      const startX = clamp(rect.left - buddySize * 0.82, 6, maxX);
+      const startY = clamp(rect.top - buddySize * 0.04, 6, maxY);
 
       setPath({
-        x: [startX, startX + 12, edgeX - 10, edgeX + 4, endX - 8, endX],
-        y: [startY, startY + 6, endY + 28, endY + 12, endY + 3, endY],
-        times: [0, 0.12, 0.26, 0.45, 0.72, 1]
+        x: [startX, edgeX - 12, edgeX + 2, endX - 8, endX],
+        y: [startY, rect.top - buddySize * 0.1, endY + buddySize * 0.24, endY + 7, endY],
+        times: [0, 0.2, 0.42, 0.7, 1]
       });
+      setMessage(target.getAttribute("data-buddy") || "I'll hop over and cheer you on! ✨");
       setAnimationKey((key) => key + 1);
       setPhase("climbing");
     };
@@ -77,6 +77,7 @@ function MiniBuddy() {
       if (next === activeTarget) return;
       activeTarget = null;
       setPhase("hidden");
+      setMessage("");
     };
 
     document.addEventListener("pointerover", over);
@@ -87,21 +88,19 @@ function MiniBuddy() {
     };
   }, []);
 
-  // Swap through real transparent character poses while the outer motion path
-  // carries her to the hovered button. Each pose is a separately loadable image.
+  // Each step uses a real transparent pose; the last pose is the folded-leg sit.
   useEffect(() => {
     if (phase === "climbing") {
       setPoseFrame(0);
       const timers = [
-        window.setTimeout(() => setPoseFrame(1), 300),
-        window.setTimeout(() => setPoseFrame(2), 760),
-        window.setTimeout(() => setPoseFrame(3), 1480),
-        window.setTimeout(() => setPoseFrame(4), 2320),
-        window.setTimeout(() => setPoseFrame(5), 3300)
+        window.setTimeout(() => setPoseFrame(1), 170),
+        window.setTimeout(() => setPoseFrame(2), 420),
+        window.setTimeout(() => setPoseFrame(3), 790),
+        window.setTimeout(() => setPoseFrame(4), 1260)
       ];
       return () => timers.forEach(window.clearTimeout);
     }
-    if (phase === "sitting") setPoseFrame(5);
+    if (phase === "sitting") setPoseFrame(4);
   }, [phase, animationKey]);
 
   return (
@@ -113,17 +112,21 @@ function MiniBuddy() {
         opacity: phase === "hidden" ? 0 : 1
       }}
       transition={{
-        duration: phase === "climbing" ? 4.3 : 0.22,
-        times: path.times,
-        ease: "easeInOut"
+        x: { duration: phase === "climbing" ? 1.65 : 0.12, times: path.times, ease: [0.22, 0.8, 0.25, 1] },
+        y: { duration: phase === "climbing" ? 1.65 : 0.12, times: path.times, ease: [0.22, 0.8, 0.25, 1] },
+        opacity: { duration: 0.12, ease: "linear" }
       }}
       onAnimationComplete={() => {
-        if (phase === "climbing") setPhase("sitting");
+        if (phase === "climbing") {
+          setPoseFrame(4);
+          setPhase("sitting");
+        }
       }}
       aria-hidden="true"
     >
+      {message && <div className="buddy-bubble" key={animationKey}>{message}</div>}
       <img
-        key={animationKey}
+        key={`${animationKey}-${poseFrame}`}
         className="mini-buddy-art"
         src={`/images/buddy-pose-${poseFrame}.webp`}
         alt=""
