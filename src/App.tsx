@@ -30,6 +30,7 @@ const destinations = [
 
 function MiniBuddy() {
   const [animationKey, setAnimationKey] = useState(0);
+  const [poseFrame, setPoseFrame] = useState(0);
   const [path, setPath] = useState({
     x: [-180, -180, -180, -180, -180, -180],
     y: [0, 0, 0, 0, 0, 0],
@@ -86,6 +87,23 @@ function MiniBuddy() {
     };
   }, []);
 
+  // Swap through real transparent character poses while the outer motion path
+  // carries her to the hovered button. Each pose is a separately loadable image.
+  useEffect(() => {
+    if (phase === "climbing") {
+      setPoseFrame(0);
+      const timers = [
+        window.setTimeout(() => setPoseFrame(1), 300),
+        window.setTimeout(() => setPoseFrame(2), 760),
+        window.setTimeout(() => setPoseFrame(3), 1480),
+        window.setTimeout(() => setPoseFrame(4), 2320),
+        window.setTimeout(() => setPoseFrame(5), 3300)
+      ];
+      return () => timers.forEach(window.clearTimeout);
+    }
+    if (phase === "sitting") setPoseFrame(5);
+  }, [phase, animationKey]);
+
   return (
     <motion.div
       className={`mini-buddy is-${phase}`}
@@ -107,7 +125,7 @@ function MiniBuddy() {
       <img
         key={animationKey}
         className="mini-buddy-art"
-        src={`/images/mini-climb-sit-v2.gif?play=${animationKey}`}
+        src={`/images/buddy-pose-${poseFrame}.webp`}
         alt=""
       />
     </motion.div>
