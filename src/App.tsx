@@ -104,7 +104,7 @@ function MiniBuddy() {
       <img
         key={animationKey}
         className="mini-buddy-art"
-        src={`/images/mini-climb-sit.gif?play=${animationKey}`}
+        src={`/images/mini-climb-sit.webp?play=${animationKey}`}
         alt=""
       />
     </motion.div>
