@@ -54,14 +54,16 @@ function MiniBuddy() {
       // Use the same clean transparent avatar for a reliable, non-broken hover buddy.
       // Framer Motion moves it to the element being explored.
       const endX = clamp(rect.left + rect.width / 2 - buddySize / 2, 8, maxX);
-      const startX = clamp(rect.left - buddySize * 0.82, 8, maxX);
-      const startY = clamp(rect.top - buddySize * 0.66, 8, maxY);
-      const endY = clamp(rect.top - buddySize * 0.88, 8, maxY);
-      const edgeX = clamp(rect.left + rect.width * 0.28 - buddySize / 2, 8, maxX);
+      const startX = clamp(rect.left - buddySize * 0.9, 8, maxX);
+      const startY = clamp(rect.top - buddySize * 0.18, 8, maxY);
+      // In the seated frames her hips sit around two-thirds down the canvas;
+      // align that point with the top edge of the hovered button.
+      const endY = clamp(rect.top - buddySize * 0.68, 8, maxY);
+      const edgeX = clamp(rect.left + rect.width * 0.2 - buddySize / 2, 8, maxX);
 
       setPath({
-        x: [startX, startX + 12, edgeX - 8, edgeX + 4, endX - 8, endX],
-        y: [startY, startY + 4, endY + 20, endY + 8, endY + 2, endY],
+        x: [startX, startX + 12, edgeX - 10, edgeX + 4, endX - 8, endX],
+        y: [startY, startY + 6, endY + 28, endY + 12, endY + 3, endY],
         times: [0, 0.12, 0.26, 0.45, 0.72, 1]
       });
       setAnimationKey((key) => key + 1);
@@ -93,7 +95,7 @@ function MiniBuddy() {
         opacity: phase === "hidden" ? 0 : 1
       }}
       transition={{
-        duration: phase === "climbing" ? 1.95 : 0.22,
+        duration: phase === "climbing" ? 2.56 : 0.22,
         times: path.times,
         ease: "easeInOut"
       }}
@@ -105,7 +107,7 @@ function MiniBuddy() {
       <img
         key={animationKey}
         className="mini-buddy-art"
-        src="/images/mini-anusha-clean.webp"
+        src={`/images/mini-climb-sit.webp?play=${animationKey}`}
         alt=""
       />
     </motion.div>
