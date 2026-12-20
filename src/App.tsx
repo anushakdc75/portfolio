@@ -51,8 +51,8 @@ function MiniBuddy() {
       const maxX = Math.max(8, window.innerWidth - buddySize);
       const maxY = Math.max(8, window.innerHeight - buddySize);
 
-      // The animated WebP contains the bent-knee reach, grab, pull-up and sit poses.
-      // It plays once and holds the final seated frame.
+      // Use the same clean transparent avatar for a reliable, non-broken hover buddy.
+      // Framer Motion moves it to the element being explored.
       const endX = clamp(rect.left + rect.width / 2 - buddySize / 2, 8, maxX);
       const startX = clamp(rect.left - buddySize * 0.82, 8, maxX);
       const startY = clamp(rect.top - buddySize * 0.66, 8, maxY);
@@ -105,7 +105,7 @@ function MiniBuddy() {
       <img
         key={animationKey}
         className="mini-buddy-art"
-        src={`/images/mini-climb-sit.webp?play=${animationKey}`}
+        src="/images/mini-anusha-clean.webp"
         alt=""
       />
     </motion.div>
@@ -169,7 +169,7 @@ function App() {
         </div>
         <div className="hero-playground">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
-          <div className="hero-avatar"><img className="hero-avatar-art" src="/images/mini-anusha.webp" alt="Roblox-inspired mini Anusha avatar" /><span className="hero-orbit-star star-one">✦</span><span className="hero-orbit-star star-two">✧</span></div>
+          <div className="hero-avatar"><img className="hero-avatar-art" src="/images/mini-anusha-clean.webp" alt="Anusha’s avatar" /><span className="hero-orbit-star star-one">✦</span><span className="hero-orbit-star star-two">✧</span></div>
           <div className="jump-path" />
           <div className="platforms">{destinations.map((item) => { const Icon = item.icon; return <motion.a key={item.id} href={`#${item.id}`} className={`platform platform-${item.color}`} data-buddy={item.message} whileHover={{ y: -5, scale: 1.03 }} whileTap={{ scale: .96 }}><span className="platform-glow" /><Icon size={20} /><b>{item.label}</b><ArrowUpRight size={14} /></motion.a>; })}</div>
         </div>
