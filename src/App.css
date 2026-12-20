@@ -94,3 +94,28 @@
     justify-self: center;
   }
 }
+
+/* Multi-step climb and perched idle pose for the mini avatar. */
+.mini-buddy-art {
+  left: 10px;
+  transform-origin: 50% 88%;
+}
+.is-climbing .mini-buddy-art {
+  animation: buddy-climb-pull 0.34s ease-in-out infinite alternate;
+}
+.is-sitting .mini-buddy-art {
+  animation: buddy-sit-settle 2.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes buddy-climb-pull {
+  from { transform: translateY(3px) rotate(-5deg) scaleX(0.95); }
+  to { transform: translateY(-4px) rotate(5deg) scaleX(1.02); }
+}
+@keyframes buddy-sit-settle {
+  0%, 100% { transform: translateY(8px) rotate(-7deg) scale(0.91, 0.9); }
+  50% { transform: translateY(5px) rotate(-3deg) scale(0.93, 0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-climbing .mini-buddy-art,
+  .is-sitting .mini-buddy-art { animation: none; }
+}
